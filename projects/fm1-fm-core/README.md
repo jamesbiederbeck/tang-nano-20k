@@ -96,6 +96,13 @@ Findings along the way:
 - iverilog does not run an `always @*` at time 0, so combinational blocks are written as functions and
   continuous assigns.
 
+## HDMI note, on-chip self-test, and the 74.25 MHz timing finding
+
+`fm1_note_top` plays one held FM note over HDMI (S1 toggles it, S2 steps the FM depth); `bist_core` checks the voice on
+the chip against the model and shows PASS/FAIL on the LEDs. On the chip the voice computed 6 wrong samples of 8,192 at
+74.25 MHz (none at 27 MHz) until register stages were added after the multipliers (`PIPE` parameter of `msfa_voice`).
+The experiments, tables, open items and how to reproduce them are in [EXPERIMENTS.md](EXPERIMENTS.md).
+
 ## What the model covers
 
 `model/msfa_model.py` ports, from `asb2m10/dexed@eebb748b` `source/msfa/`

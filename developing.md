@@ -118,6 +118,9 @@ Pin map for the rest of the board is on the Sipeed wiki. A pin diagram image fro
 
 ## Things that went wrong
 
+- **Logic that is bit-exact in simulation can compute wrong samples on the chip at 74.25 MHz while nextpnr reports 94 to 127 MHz.** The FM voice (`msfa_voice`) produced 6 wrong samples out of 8,192 at 74.25 MHz, the same six on every reload, and none at 27 MHz (`projects/fm1-fm-core`, `bist_core.v`: an on-chip self-test against a ROM of the model's output, PASS/FAIL on the LEDs). Simulation, including at the real tick spacing, never showed it. Gate-level simulation was not possible because yosys ships no behavioural models of the Gowin multipliers. nextpnr is given no clock constraint by APIO (the default is 12 MHz), so its fmax is not evidence the design works at 74.25 MHz. Run logic that has no reason to be fast on the 27 MHz crystal and cross to the fast clock with a toggle synchroniser (`note_cdc.v`), and test new blocks on the chip with a self-test, not only in simulation.
+- **The Tang Nano's USB UART (`/dev/ttyUSB1`) often goes silent after the second `openFPGALoader` load following a USB replug;** a software USB reset did not bring it back, replugging the cable did. The LEDs are the fallback readout.
+
 - **APIO builds every `.v` and `.sv` file anywhere under the project folder**, including subfolders (there is no source-directory option). A third-party clone or test copies inside a project break `apio build`. Keep verification collateral in a sibling folder (`projects/fm1-fm-core-verif/`).
 - **`/home` is nearly full; a loop that writes one big file per run fills it.** A mutation test that wrote a 25 MB symbol dump per run (14 runs plus copies, 439 MB) hit "No space left on device". The scripts now delete each run's files and refuse to start with under 300 MB free.
 
