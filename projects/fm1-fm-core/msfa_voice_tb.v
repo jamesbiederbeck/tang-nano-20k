@@ -3,6 +3,7 @@
 // random parameter sets, incl. feedback), 6 blocks x 64 samples each, state
 // carried across blocks (phase, ramped gain, feedback).  Prints PASS or FAIL.
 module msfa_voice_tb;
+    parameter PIPE = 0;
     localparam NC = 192, CW = 2 + 18 + 6*70;
     reg clk = 0;
     always #5 clk = ~clk;
@@ -14,7 +15,7 @@ module msfa_voice_tb;
     wire        blk_ready, smp_valid;
     wire signed [31:0] smp_out;
 
-    msfa_voice dut (.clk(clk), .init(init), .init_phase(init_phase), .init_gain(init_gain),
+    msfa_voice #(.PIPE(PIPE)) dut (.clk(clk), .init(init), .init_phase(init_phase), .init_gain(init_gain),
                     .blk_start(blk_start), .alg(alg), .fb_shift(fb_shift), .level_in(level_in),
                     .freq(freq), .smp_req(smp_req), .blk_ready(blk_ready),
                     .smp_valid(smp_valid), .smp_out(smp_out));

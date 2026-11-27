@@ -3,6 +3,7 @@
 // bit-identical to the real msfa C++).  Two passes: back to back, then with
 // bubbles, to test the valid pipeline.  Prints PASS or FAIL.
 module msfa_sin_tb;
+    parameter PIPE = 0;
     localparam NV = 8013;
     reg clk = 0;
     always #5 clk = ~clk;
@@ -14,7 +15,7 @@ module msfa_sin_tb;
     wire       out_valid;
     wire signed [31:0] y;
 
-    msfa_sin dut (.clk(clk), .in_valid(in_valid), .phase(phase), .out_valid(out_valid), .y(y));
+    msfa_sin #(.PIPE(PIPE)) dut (.clk(clk), .in_valid(in_valid), .phase(phase), .out_valid(out_valid), .y(y));
 
     integer i, pass, errors = 0, got = 0, expect_n;
     // checker: results come out in order

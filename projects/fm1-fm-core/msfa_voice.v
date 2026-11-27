@@ -10,7 +10,9 @@
 // `blk_start` with alg, fb_shift, level_in[6], freq[6]; wait for `blk_ready`;
 // then pulse `smp_req` 64 times, taking `smp_out` at each `smp_valid`.
 // Domain (as tested): level_in in [0, 16<<24], gains below 2^27.
-module msfa_voice (
+// PIPE adds register stages for timing (results identical, more clocks): bit 0 registers the operands and the
+// product of the 26 x 28 multiplier (S_MUL, S_ACC), bit 1 pipelines the sine lookup, bit 2 the exp2 lookup.
+module msfa_voice #(parameter [2:0] PIPE = 3'b000) (
     input  wire         clk,
     input  wire         init,
     input  wire [191:0] init_phase,
@@ -25,7 +27,7 @@ module msfa_voice (
     output reg          smp_valid = 0,
     output reg signed [31:0] smp_out = 0
 );
-    localparam [3:0] IDLE = 0, P_ISSUE = 1, P_WAIT = 2, S_OP = 3, S_WAIT = 4, S_DONE = 5;
+    localparam [3:0] IDLE = 0, P_ISSUE = 1, P_WAIT = 2, S_OP = 3, S_WAIT = 4, S_DONE = 5, S_MUL = 6, S_ACC = 7;
     localparam signed [31:0] LEVEL_THRESH = 32'sd1120;
 
     reg [3:0] state = IDLE;
@@ -55,21 +57,41 @@ module msfa_voice (
     reg signed [31:0] ex = 0;
     wire              ev;
     wire       [30:0] ey;
-    msfa_exp2 exp_u (.clk(clk), .in_valid(ev_in), .x(ex), .out_valid(ev), .y(ey));
+    msfa_exp2 #(.PIPE(PIPE[2])) exp_u (.clk(clk), .in_valid(ev_in), .x(ex), .out_valid(ev), .y(ey));
 
     // sine
     reg               sv_in = 0;
     reg        [31:0] sph = 0;
     wire              sv;
     wire signed [31:0] sy;
-    msfa_sin sin_u (.clk(clk), .in_valid(sv_in), .phase(sph), .out_valid(sv), .y(sy));
+    msfa_sin #(.PIPE(PIPE[1])) sin_u (.clk(clk), .in_valid(sv_in), .phase(sph), .out_valid(sv), .y(sy));
 
     // ---- combinational helpers for the sample step
     wire signed [31:0] scaled_fb = (fb0 + fb1) >>> (fbs_r + 5'd1);
-    wire signed [63:0] prod = $signed(sy[25:0]) * gcur[idx];
+    reg  signed [25:0] ma = 0;                // PIPE[0]: multiplier operands and product, registered
+    reg  signed [27:0] mb = 0;
+    reg  signed [63:0] prod_r = 0;
+    wire signed [63:0] prod_c = $signed(sy[25:0]) * gcur[idx];
+    wire signed [63:0] prod_m = ma * mb;
+    wire signed [63:0] prod   = PIPE[0] ? prod_r : prod_c;
     wire signed [31:0] yw   = prod >>> 24;
     wire signed [31:0] tgt  = (outb[idx] == 2'd0) ? outacc : (outb[idx] == 2'd1) ? bus1 : bus2;
     wire signed [31:0] newv = addf[idx] ? tgt + yw : yw;
+
+    // take one operator's result into the bus it feeds and move on to the next operator
+    task accumulate;
+        begin
+            case (outb[idx])
+                2'd0: outacc <= newv;
+                2'd1: bus1   <= newv;
+                default: bus2 <= newv;
+            endcase
+            if (mode[idx] == 2'd3) begin fb0 <= fb1; fb1 <= yw; end
+            phase[idx] <= phase[idx] + frq[idx];
+            if (idx == 3'd5) state <= S_DONE;
+            else begin idx <= idx + 3'd1; state <= S_OP; end
+        end
+    endtask
 
     reg signed [31:0] g1, g2, modin;
     reg               add_e;
@@ -141,16 +163,11 @@ module msfa_voice (
                 end
             end
             S_WAIT: if (sv) begin
-                case (outb[idx])
-                    2'd0: outacc <= newv;
-                    2'd1: bus1   <= newv;
-                    default: bus2 <= newv;
-                endcase
-                if (mode[idx] == 2'd3) begin fb0 <= fb1; fb1 <= yw; end
-                phase[idx] <= phase[idx] + frq[idx];
-                if (idx == 3'd5) state <= S_DONE;
-                else begin idx <= idx + 3'd1; state <= S_OP; end
+                if (PIPE[0]) begin ma <= sy[25:0]; mb <= gcur[idx]; state <= S_MUL; end
+                else accumulate;
             end
+            S_MUL: begin prod_r <= prod_m; state <= S_ACC; end
+            S_ACC: accumulate;
             S_DONE: begin
                 smp_out <= outacc; smp_valid <= 1; state <= IDLE;
             end

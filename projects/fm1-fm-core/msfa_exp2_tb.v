@@ -2,6 +2,7 @@
 // Checks msfa_exp2 against 8007 vectors from the reference model, over the
 // range the C code defines (x>>24 in [-25, 6]).  Back to back, then bubbles.
 module msfa_exp2_tb;
+    parameter PIPE = 0;
     localparam NV = 8007;
     reg clk = 0;
     always #5 clk = ~clk;
@@ -13,7 +14,7 @@ module msfa_exp2_tb;
     wire       out_valid;
     wire [30:0] y;
 
-    msfa_exp2 dut (.clk(clk), .in_valid(in_valid), .x(x), .out_valid(out_valid), .y(y));
+    msfa_exp2 #(.PIPE(PIPE)) dut (.clk(clk), .in_valid(in_valid), .x(x), .out_valid(out_valid), .y(y));
 
     integer i, pass, errors = 0, got = 0;
     always @(posedge clk) if (out_valid) begin
