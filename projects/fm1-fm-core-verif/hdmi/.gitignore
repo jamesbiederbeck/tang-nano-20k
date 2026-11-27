@@ -1,0 +1,9 @@
+ref/
+obj_dir/
+*.bin
+*.txt
+*.vvp
+acr_patched.sv
+build.log
+mut/
+__pycache__/

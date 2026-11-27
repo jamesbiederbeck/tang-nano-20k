@@ -1,0 +1,25 @@
+// clk, LEDs: confirmed on hardware (see CLAUDE.md).
+// bclk, lrck, din, pa_en (on-board MAX98357A): confirmed on hardware, 2026-11-25,
+// by fm1_tone_top (audible 440 Hz tone, loaded to SRAM).
+IO_LOC "clk" 4;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "bclk" 56;
+IO_PORT "bclk" IO_TYPE=LVCMOS33;
+IO_LOC "lrck" 55;
+IO_PORT "lrck" IO_TYPE=LVCMOS33;
+IO_LOC "din" 54;
+IO_PORT "din" IO_TYPE=LVCMOS33;
+IO_LOC "pa_en" 51;
+IO_PORT "pa_en" IO_TYPE=LVCMOS33;
+IO_LOC "leds[0]" 15;
+IO_LOC "leds[1]" 16;
+IO_LOC "leds[2]" 17;
+IO_LOC "leds[3]" 18;
+IO_LOC "leds[4]" 19;
+IO_LOC "leds[5]" 20;
+IO_PORT "leds[0]" IO_TYPE=LVCMOS33;
+IO_PORT "leds[1]" IO_TYPE=LVCMOS33;
+IO_PORT "leds[2]" IO_TYPE=LVCMOS33;
+IO_PORT "leds[3]" IO_TYPE=LVCMOS33;
+IO_PORT "leds[4]" IO_TYPE=LVCMOS33;
+IO_PORT "leds[5]" IO_TYPE=LVCMOS33;
