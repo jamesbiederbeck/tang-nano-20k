@@ -112,10 +112,14 @@ print(out.decode(errors='replace'))"
 | UART `rx` | 70 | `projects/cmtz/cmtz-mul` answered all 294 test pairs, with `PULL_MODE=UP`. |
 | HDMI TMDS | 33 to 40 | `projects/hdmi-test` shows a stable 720p picture. Clock on 33/34, data on 35/36, 37/38, 39/40. Use `IO_TYPE=LVDS25` without `BANK_VCCIO`. |
 | Buttons S1, S2 | 88, 87 | `projects/game-of-life`: S1 shows the next seed, S2 the previous. `LVCMOS33`, `PULL_MODE=DOWN`; the design finds the active level itself. |
+| I2S amp `bclk`, `lrck`, `din`, `pa_en` | 56, 55, 54, 51 | `projects/fm1-fm-core` (`fm1_tone_top`): an audible 440 Hz tone from the on-board MAX98357A, loaded to SRAM. `LVCMOS33`. `pa_en` driven high. Pitch and level were judged by ear. |
 
 Pin map for the rest of the board is on the Sipeed wiki. A pin diagram image from the Amazon listing was used for the LED pins.
 
 ## Things that went wrong
+
+- **APIO builds every `.v` and `.sv` file anywhere under the project folder**, including subfolders (there is no source-directory option). A third-party clone or test copies inside a project break `apio build`. Keep verification collateral in a sibling folder (`projects/fm1-fm-core-verif/`).
+- **`/home` is nearly full; a loop that writes one big file per run fills it.** A mutation test that wrote a 25 MB symbol dump per run (14 runs plus copies, 439 MB) hit "No space left on device". The scripts now delete each run's files and refuse to start with under 300 MB free.
 
 - **`openFPGALoader -b tangnano20k` found no device** during the first attempt. At that time the JTAG chain was not answering at all, so the board preset was not the cause. `-c ft2232` works.
 - **JTAG stopped answering for a while.** `--detect` found the GW2A-18 once, then printed an empty chain for several attempts. A USB reset (`USBDEVFS_RESET`) and the `ftdi_sio` unbind did not fix it. Unplugging the board and plugging it back in did. The cause is unknown.
