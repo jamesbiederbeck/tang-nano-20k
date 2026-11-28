@@ -22,9 +22,11 @@ LIB = os.path.join(HERE, "library.json")
 DEV = "/dev/video0"
 SIZE = "3840x2160"
 # LED patches in the 4K frame, LED0..LED5 (left to right): centre x, shared y, half-width, half-height
-CX = [1050 + x / 3 for x in (340, 455, 570, 685, 800, 915)]; CY = 850 + 250 / 3; HW, HH = 14, 22
+# measured 2026-11-27 after the board was moved: the row is tilted (about 6 px up per LED), so each LED has its own y
+CX = [998.4, 1036.2, 1076.9, 1118.1, 1155.0, 1196.3]; CY = [1343.7, 1338.2, 1332.7, 1326.2, 1321.4, 1315.4]; HW, HH = 14, 22
 PATTERNS = {"on": "111111", "off": "000000", "a": "101010", "b": "010101", "pass": "111000",
-            "f0": "110100", "f1": "110110", "f2": "110101", "f3": "110111"}
+            "f0": "110100", "f1": "110110", "f2": "110101", "f3": "110111",
+            "cpass": "101100", "cdead": "101001", "cboth": "101011", "cbusy": "110000"}
 
 def set_camera():
     """Fixed settings so frames are comparable: low brightness (the LEDs saturate), autofocus on."""
@@ -48,8 +50,8 @@ def grab(n=5, skip=30):
 
 def feats(im):
     out = []
-    for x in CX:
-        out += list(im[int(CY - HH):int(CY + HH), int(x - HW):int(x + HW)].reshape(-1, 3).mean(0))
+    for x, y in zip(CX, CY):
+        out += list(im[int(y - HH):int(y + HH), int(x - HW):int(x + HW)].reshape(-1, 3).mean(0))
     return np.array(out)
 
 def classify(f, lib):
@@ -63,6 +65,10 @@ def describe(name, dist, other, odist, lib_scale):
     s = "LEDs 0..5 = %s (matches '%s', distance %.0f; next '%s' %.0f)" % (pat, name, dist, other, odist)
     if not known: s = "UNKNOWN pattern. Closest is " + s
     if name == "pass" and known: s += "  -> self-test PASS"
+    cm = {"cpass": "CMTZ BIST PASS (done, no mismatch, deadline kept)", "a": "or CMTZ BIST: mismatch, deadline kept",
+          "cdead": "CMTZ BIST: deadline missed, no mismatch", "cboth": "CMTZ BIST: mismatch and deadline missed",
+          "cbusy": "CMTZ BIST: still running"}
+    if name in cm and known: s += "  -> " + cm[name]
     if name.startswith("f") and name[1:].isdigit() and known: s += "  -> self-test FAIL, mismatch count = %s mod 4" % name[1]
     return s
 
@@ -85,6 +91,9 @@ def states(f, lib):
 
 def decode(pat):
     if pat == "111000": return "self-test PASS"
+    cm = {"101100": "CMTZ BIST PASS", "101010": "CMTZ BIST mismatch (or pattern a)", "101001": "CMTZ BIST deadline missed",
+          "101011": "CMTZ BIST mismatch and deadline missed", "110000": "CMTZ BIST still running"}
+    if pat in cm: return cm[pat]
     if pat[:2] == "11" and pat[3] == "1" and pat[2] == "0": return "self-test FAIL, mismatch count = %d mod 4" % (int(pat[4]) + 2 * int(pat[5]))
     return ""
 
