@@ -1,0 +1,13 @@
+// Fixed LED patterns for calibrating a camera that reads the board LEDs (LEDs are active low: 1 = lit).
+// Pattern bits are written LED5..LED0.  Names: on/off/a/b are the plain test patterns (a = LED0,2,4 lit,
+// b = LED1,3,5 lit); pass and f0..f3 are the five states the fm1-fm-core self-test can show
+// (LED0 lock, LED1 done, LED2 PASS, LED3 FAIL, LED4/LED5 = low two bits of the mismatch count).
+module ledcal_on   (output wire [5:0] leds); assign leds = ~6'b111111; endmodule
+module ledcal_off  (output wire [5:0] leds); assign leds = ~6'b000000; endmodule
+module ledcal_a    (output wire [5:0] leds); assign leds = ~6'b010101; endmodule
+module ledcal_b    (output wire [5:0] leds); assign leds = ~6'b101010; endmodule
+module ledcal_pass (output wire [5:0] leds); assign leds = ~6'b000111; endmodule
+module ledcal_f0   (output wire [5:0] leds); assign leds = ~6'b001011; endmodule
+module ledcal_f1   (output wire [5:0] leds); assign leds = ~6'b011011; endmodule
+module ledcal_f2   (output wire [5:0] leds); assign leds = ~6'b101011; endmodule
+module ledcal_f3   (output wire [5:0] leds); assign leds = ~6'b111011; endmodule
