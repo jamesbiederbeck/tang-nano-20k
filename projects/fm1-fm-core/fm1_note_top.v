@@ -1,13 +1,14 @@
 // HDMI audio, one FM note: S1 (pin 88) toggles a held note on and off, S2 (pin 87) steps the FM depth
 // (sine -> soft -> medium -> bright -> sine ...).  Starts silent, at 'soft'.
-//   720p60 video (a solid colour) plus 48 kHz mono audio in the HDMI data islands.
-//   The voice and the buttons run on the 27 MHz crystal clock (note_src): on the chip the voice computed wrong
-//   samples at 74.25 MHz and none at 27 MHz.  Only the finished 16-bit samples cross to the 74.25 MHz HDMI
-//   clock (note_cdc).  Both clocks come from the same crystal, so the 48 kHz rate stays locked.
+//   720p60 video (a solid colour) plus 48 kHz mono audio in the HDMI data islands, everything on the 74.25 MHz pixel
+//   clock.  The voice runs with PIPE = 3 (register stages after the sine and voice multipliers): without them the
+//   voice computed wrong samples on the chip at this clock (see EXPERIMENTS.md).
 //   leds (active low): [0] PLL locked, [1] note on, [2] a sample tick arrived while the voice was busy
 //   (should stay dark), [4:3] depth (0 = sine .. 3 = bright), [5] frame heartbeat
+//   DEMO = 1 (fm1_notedemo_top) ignores the buttons and plays a fixed 10 second loop for recording: 1 s silence,
+//   2 s each of sine, soft, medium, bright, then 1 s silence.
 `ifdef SYNTHESIZE   // uses Gowin primitives the simulator does not have
-module fm1_note_top (
+module fm1_note_top #(parameter DEMO = 0) (
     input  wire       clk27,
     input  wire [1:0] btn,            // S1 (note), S2 (depth)
     output wire       tmds_clk_p,
@@ -36,24 +37,28 @@ module fm1_note_top (
     reg [7:0] frames = 0;
     always @(posedge pclk) if (frame_start) frames <= frames + 8'd1;
 
-    // ---- 27 MHz domain: buttons, then the note ----
+    // ---- buttons (or the demo loop), then the note ----
     wire press1, press2;
-    button_pulse b1 (.clk(clk27), .raw(btn[0]), .pulse(press1));
-    button_pulse b2 (.clk(clk27), .raw(btn[1]), .pulse(press2));
-    reg       gate  = 0;
-    reg [1:0] depth = 2'd1;
-    always @(posedge clk27) begin
-        if (press1) gate  <= ~gate;
-        if (press2) depth <= depth + 2'd1;
+    button_pulse b1 (.clk(pclk), .raw(btn[0]), .pulse(press1));
+    button_pulse b2 (.clk(pclk), .raw(btn[1]), .pulse(press2));
+    reg       gate_b  = 0;
+    reg [1:0] depth_b = 2'd1;
+    always @(posedge pclk) begin
+        if (press1) gate_b  <= ~gate_b;
+        if (press2) depth_b <= depth_b + 2'd1;
     end
-    wire               av27, missed;
-    wire signed [15:0] as27;
-    note_src src (.clk(clk27), .gate(gate), .depth(depth), .a_valid(av27), .a_s(as27), .missed(missed));
+    reg [26:0] sec_cnt = 0;                      // demo loop: one step per second, ten steps
+    reg [3:0]  sec = 0;
+    always @(posedge pclk) begin
+        if (sec_cnt == 27'd74_249_999) begin sec_cnt <= 0; sec <= (sec == 4'd9) ? 4'd0 : sec + 4'd1; end
+        else sec_cnt <= sec_cnt + 27'd1;
+    end
+    wire       gate  = DEMO ? (sec >= 4'd1 && sec <= 4'd8) : gate_b;
+    wire [1:0] depth = DEMO ? ((sec <= 4'd2) ? 2'd0 : (sec <= 4'd4) ? 2'd1 : (sec <= 4'd6) ? 2'd2 : 2'd3) : depth_b;
 
-    // ---- hand each sample to the 74.25 MHz domain ----
-    wire               av;
+    wire               av, missed;
     wire signed [15:0] as;
-    note_cdc cdc (.clk_a(clk27), .a_valid(av27), .a_s(as27), .clk_b(pclk), .b_valid(av), .b_s(as));
+    note_src #(.TICK_WRAP(74250), .PIPE(3'd3)) src (.clk(pclk), .gate(gate), .depth(depth), .a_valid(av), .a_s(as), .missed(missed));
 
     // ---- HDMI core: solid colour + audio ----
     wire [9:0] sym_b, sym_g, sym_r;
@@ -84,5 +89,19 @@ module fm1_note_top (
     TLVDS_OBUF ob_d1  (.I(ser[1]), .O(tmds_d_p[1]), .OB(tmds_d_n[1]));
     TLVDS_OBUF ob_d2  (.I(ser[2]), .O(tmds_d_p[2]), .OB(tmds_d_n[2]));
     assign leds = ~{frames[5], depth, missed, gate, lock};
+endmodule
+
+// The same design playing its fixed 10 second loop by itself (for recording the sound without pressing buttons).
+module fm1_notedemo_top (
+    input  wire       clk27,
+    input  wire [1:0] btn,            // unused
+    output wire       tmds_clk_p,
+    output wire       tmds_clk_n,
+    output wire [2:0] tmds_d_p,
+    output wire [2:0] tmds_d_n,
+    output wire [5:0] leds
+);
+    fm1_note_top #(.DEMO(1)) t (.clk27(clk27), .btn(btn), .tmds_clk_p(tmds_clk_p), .tmds_clk_n(tmds_clk_n),
+                                .tmds_d_p(tmds_d_p), .tmds_d_n(tmds_d_n), .leds(leds));
 endmodule
 `endif
