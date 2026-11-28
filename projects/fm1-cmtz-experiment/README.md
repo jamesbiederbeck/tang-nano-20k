@@ -38,3 +38,23 @@ If compiler dependencies are missing use its uv environment to execute prepare.p
 ## Status / limitations
 
 The host-side limb identity was tested independently: all 65,536 byte pairs and 100,005 directed/random 24-bit additions passed. Compiler execution, Verilog simulation, synthesis and board tests were unavailable in the authoring environment (no Icarus/Yosys or GitHub network clone). The generator checks port shape and latency rather than silently assuming them. This is a draft experiment awaiting those tests, not measured performance. Expected ROM is additional test-only resource: report it separately or use a synthesis-only top for fair area measurements.
+
+
+## Test results (2026-11-27)
+
+The simulation matrix, operator-level tests against `msfa_model`, mutation tests, synthesis, and on-chip BIST runs at 27 MHz (SRAM
+only) were carried out; the full write-up with tables is in [RESULTS.md](RESULTS.md) and the raw outputs are in `results/`.  In short:
+
+* Four defects were found and fixed (yosys rejected `engine.v`; a hold violation stopped the 16-voice builds; the checker counted
+  unknown values as a pass; a generated constraint file confused APIO).  The native control is preserved.
+* All six variants are bit-exact in simulation; every carry, gain-delay and tag mutant is caught.
+* On the board, all six variants (CMTZ and native at 16, 32 and 64 voices) read `PASS` in 18 of 18 runs, 64 voices x 128 frames in 6 of 6,
+  and a deadline bracket puts the frame time on silicon at 139, 235 and 427 clocks, equal to the simulation.  Deliberately broken
+  engines on the same board report a mismatch (or hang).  The UART report was silent, so these are LED readings.
+* Throughput against the sequential engine is 3.0x to 4.0x (`PIPE=0`) and 5.8x to 7.6x (`PIPE=3`) at 16 to 64 voices, for this simplified
+  workload.  CMTZ shows no throughput benefit over the native adder (identical cycles) and costs 14 to 23 more LUT4.
+* Not done: 74.25 MHz, audio output, feedback, algorithm routing, dynamic gains.
+
+The status paragraph above describes the state of the branch when it was drafted; this section supersedes it.  New tooling:
+`run_matrix.sh` (generate, simulate, build, resources), `op_tb.v` + `gen_op_vectors.py` + `run_op_tests.sh` (operator tests),
+`mutate.py` (mutation tests), `build_bracket.sh` + `build_hw_mutants.py` + `run_board.sh` (board runs), `prepare.py --deadline`.
