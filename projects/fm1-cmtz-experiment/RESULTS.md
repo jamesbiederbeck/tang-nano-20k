@@ -4,6 +4,15 @@ Everything here was run on the branch `experiment/cmtz-fm-pipeline` of PR #1 wit
 `results/`; revisions and tool versions are in `results/versions.txt`.  This is an isolated BIST, not a synthesizer: fixed
 gains and frequencies, six serial operators, no feedback, algorithm routing, envelopes or audio output.
 
+## Scope: what CMTZ does in this design (read this first)
+
+CMTZ generates exactly one thing here: the 24-bit phase adder of each operator.  `phase_bytes.cmtz` is 15 lines (six inputs, three
+byte additions in F_521, three outputs, one pipeline stage) and the generated module synthesizes to 122 LUT4 and 31 flip-flops, out of an
+engine of 716 to 904 LUT4.  Everything else is hand-written Verilog: the sine lookup (the existing `msfa_sin`), the signed gain
+multiply, the interleaving scheduler, the per-voice state, the modulation path and the BIST.  The native control replaces only the
+adder.  So this experiment compares two phase adders inside a hand-written FM engine; it is **not** FM synthesis expressed in CMTZ,
+and its CMTZ result says nothing about expressing the sine lookup, the gain multiply or the scheduling in CMTZ.
+
 ## Summary
 
 | Claim | Established by | Status |
