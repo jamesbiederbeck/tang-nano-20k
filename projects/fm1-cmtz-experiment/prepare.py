@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--voices",type=int,choices=(16,32,64),default=32)
     ap.add_argument("--frames",type=int,choices=(16,32,64,128),default=32)
     ap.add_argument("--native",action="store_true")
+    ap.add_argument("--deadline",type=int,default=562,help="frame deadline in clocks incl. the restart cycle (562 = 27 MHz / 48 kHz); lower it to bracket the real frame time on the chip")
     args=ap.parse_args()
     sys.path.insert(0,str(args.cmtz.resolve()))
     from cmtz.compiler import compile_program
@@ -58,7 +59,7 @@ def main():
     lines += ["default: data <= 0;","endcase","endmodule"]
     (out/"expected.v").write_text("\n".join(lines)+"\n")
     (out/"top.v").write_text(f"""module fm_stream_top(input clk, output [5:0] leds, output tx);
-fm_stream_bist #(.V({v}),.FRAMES({f}),.USE_CMTZ({int(not args.native)})) dut
+fm_stream_bist #(.V({v}),.FRAMES({f}),.USE_CMTZ({int(not args.native)}),.DEADLINE({args.deadline})) dut
 (.clk(clk),.leds(leds),.tx(tx));
 endmodule
 """)
@@ -83,13 +84,35 @@ initial begin
 end
 endmodule
 """)
-    (out/"apio.ini").write_text("[env:default]\nboard = sipeed-tang-nano-20k\ntop-module = fm_stream_top\nyosys-extra-options = -noalu\n")
+    # Synthesis-only top: the engine alone (no expected ROM, no BIST counters, no UART), so its area can be reported
+    # separately from the test-only resources.  The accumulator keeps every sample bit alive.
+    vw=(v-1).bit_length()
+    (out/"area_top.v").write_text(f"""module fm_area_top(input clk, output [5:0] leds);
+reg [9:0] cnt=0;
+always @(posedge clk) cnt <= (cnt==10'd599) ? 10'd0 : cnt+1'b1;
+wire busy, frame_done, valid;
+wire [15:0] frame_cycles;
+wire [{vw-1}:0] tag;
+wire signed [31:0] sample;
+fm_stream_engine #(.V({v}),.USE_CMTZ({int(not args.native)})) engine
+(.clk(clk),.start(cnt==10'd0),.busy(busy),.frame_done(frame_done),.frame_cycles(frame_cycles),
+ .sample_valid(valid),.sample_tag(tag),.sample(sample));
+reg [31:0] h=0;
+always @(posedge clk) if(valid) h <= {{h[30:0],h[31]}} ^ sample ^ {{{32-vw}'b0,tag}};
+assign leds = ~(h[5:0] ^ {{frame_done,busy,frame_cycles[3:0]}});
+endmodule
+""")
+    apins=['IO_LOC "clk" 4;', 'IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;']
+    for i in range(6):
+        apins += [f'IO_LOC "leds[{i}]" {15+i};',f'IO_PORT "leds[{i}]" IO_TYPE=LVCMOS33;']
+    (out/"area_pins.cst").write_text("\n".join(apins)+"\n")
+    (out/"apio.ini").write_text("[env:default]\nboard = sipeed-tang-nano-20k\ntop-module = fm_stream_top\nconstraint-file = pins.cst\nyosys-extra-options = -noalu\n")
     pins=['IO_LOC "clk" 4;', 'IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;', 'IO_LOC "tx" 69;', 'IO_PORT "tx" IO_TYPE=LVCMOS33 PULL_MODE=UP;']
     for i in range(6):
         pins += [f'IO_LOC "leds[{i}]" {15+i};',f'IO_PORT "leds[{i}]" IO_TYPE=LVCMOS33;']
     (out/"pins.cst").write_text("\n".join(pins)+"\n")
     revision=subprocess.check_output(["git","-C",str(args.cmtz),"rev-parse","HEAD"],text=True).strip()
-    (out/"provenance.txt").write_text(f"cmtz={revision}\nvoices={v}\nframes={f}\nnative={args.native}\n")
+    (out/"provenance.txt").write_text(f"cmtz={revision}\nvoices={v}\nframes={f}\nnative={args.native}\ndeadline={args.deadline}\n")
     print(out, "CMTZ revision",revision)
 if __name__=="__main__":
     main()
