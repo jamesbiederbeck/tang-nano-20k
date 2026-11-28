@@ -1,0 +1,7 @@
+label                      run load  read1    read2    agree    verdict / UART
+cmtz-64x128                1   ok    101100   101100   yes      CMTZ BIST PASS 
+cmtz-64x128                2   ok    101100   101100   yes      CMTZ BIST PASS 
+cmtz-64x128                3   ok    101100   101100   yes      CMTZ BIST PASS 
+native-64x128              1   ok    101100   101100   yes      CMTZ BIST PASS 
+native-64x128              2   ok    101100   101100   yes      CMTZ BIST PASS 
+native-64x128              3   ok    101100   101100   yes      CMTZ BIST PASS 

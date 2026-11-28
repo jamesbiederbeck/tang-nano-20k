@@ -1,0 +1,13 @@
+label,LUT4,DFF,BSRAM,MULT18X18,MULT36X36,fmax_MHz,constraint_MHz,timing
+cmtz V=16 full-bist,1416,592,5,1,1,120.9,27.0,met
+cmtz V=16 engine-only,716,423,4,1,1,169.0,27.0,met
+native V=16 full-bist,1227,590,5,1,1,123.1,27.0,met
+native V=16 engine-only,702,421,4,1,1,188.5,27.0,met
+cmtz V=32 full-bist,1361,607,6,1,1,160.8,27.0,met
+cmtz V=32 engine-only,767,437,4,1,1,168.7,27.0,met
+native V=32 full-bist,1301,605,6,1,1,132.1,27.0,met
+native V=32 engine-only,744,435,4,1,1,186.7,27.0,met
+cmtz V=64 full-bist,1529,622,8,1,1,138.2,27.0,met
+cmtz V=64 engine-only,904,451,4,1,1,171.4,27.0,met
+native V=64 full-bist,1393,620,8,1,1,138.2,27.0,met
+native V=64 engine-only,887,449,4,1,1,189.5,27.0,met

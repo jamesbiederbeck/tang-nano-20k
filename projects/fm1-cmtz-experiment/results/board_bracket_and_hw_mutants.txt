@@ -1,0 +1,33 @@
+label                      run load  read1    read2    agree    verdict / UART
+hwmut-carry-low-mid        1   ok    101010   101010   yes      CMTZ BIST mismatch (or pattern a)
+hwmut-carry-low-mid        2   ok    101010   101010   yes      CMTZ BIST mismatch (or pattern a)
+hwmut-gain-early           1   ok    101010   101010   yes      CMTZ BIST mismatch (or pattern a)
+hwmut-gain-early           2   ok    101010   101010   yes      CMTZ BIST mismatch (or pattern a)
+hwmut-tag-dropped          1   ok    110000   110000   yes      CMTZ BIST still running
+hwmut-tag-dropped          2   ok    110000   110000   yes      CMTZ BIST still running
+hwmut-native-xor           1   ok    101010   101010   yes      CMTZ BIST mismatch (or pattern a)
+hwmut-native-xor           2   ok    101010   101010   yes      CMTZ BIST mismatch (or pattern a)
+cmtz-16-ok                 1   ok    101100   101100   yes      CMTZ BIST PASS
+cmtz-16-ok                 2   ok    101100   101100   yes      CMTZ BIST PASS
+cmtz-16-miss               1   ok    101001   101001   yes      CMTZ BIST deadline missed
+cmtz-16-miss               2   ok    101001   101001   yes      CMTZ BIST deadline missed
+native-16-ok               1   ok    101100   101100   yes      CMTZ BIST PASS
+native-16-ok               2   ok    101100   101100   yes      CMTZ BIST PASS
+native-16-miss             1   ok    101001   101001   yes      CMTZ BIST deadline missed
+native-16-miss             2   ok    101001   101001   yes      CMTZ BIST deadline missed
+cmtz-32-ok                 1   ok    101100   101100   yes      CMTZ BIST PASS
+cmtz-32-ok                 2   ok    101100   101100   yes      CMTZ BIST PASS
+cmtz-32-miss               1   ok    101001   101001   yes      CMTZ BIST deadline missed
+cmtz-32-miss               2   ok    101001   101001   yes      CMTZ BIST deadline missed
+native-32-ok               1   ok    101100   101100   yes      CMTZ BIST PASS
+native-32-ok               2   ok    101100   101100   yes      CMTZ BIST PASS
+native-32-miss             1   ok    101001   101001   yes      CMTZ BIST deadline missed
+native-32-miss             2   ok    101001   101001   yes      CMTZ BIST deadline missed
+cmtz-64-ok                 1   ok    101100   101100   yes      CMTZ BIST PASS
+cmtz-64-ok                 2   ok    101100   101100   yes      CMTZ BIST PASS
+cmtz-64-miss               1   ok    101001   101001   yes      CMTZ BIST deadline missed
+cmtz-64-miss               2   ok    101001   101001   yes      CMTZ BIST deadline missed
+native-64-ok               1   ok    101100   101100   yes      CMTZ BIST PASS
+native-64-ok               2   ok    101100   101100   yes      CMTZ BIST PASS
+native-64-miss             1   ok    101001   101001   yes      CMTZ BIST deadline missed
+native-64-miss             2   ok    101001   101001   yes      CMTZ BIST deadline missed
