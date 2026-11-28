@@ -137,7 +137,7 @@ endmodule
 // No UART dependency for the pass indication.
 module fm_stream_bist #(parameter V=32, FRAMES=64, USE_CMTZ=1,
                         VW=$clog2(V), AW=$clog2(V*FRAMES)) (
-    input clk, output [5:0] leds
+    input clk, output [5:0] leds, output tx
 );
     reg [15:0] launched=0, checked=0, errors=0, max_cycles=0;
     reg done=0, overrun=0;
@@ -180,5 +180,9 @@ module fm_stream_bist #(parameter V=32, FRAMES=64, USE_CMTZ=1,
             if(checked==V*FRAMES-1) done <= 1;
         end
     end
+    bist_uart #(.DIV(234)) report (.clk(clk),.done(done),.nbad(errors),
+        .mi0(first_index),.mg0(first_got),.me0(first_expected),
+        .mi1(max_cycles),.mg1(checked),.me1({15'b0,overrun}),
+        .mi2(16'd0),.mg2(16'd0),.me2(16'd0),.tx(tx));
     assign leds=~{overrun,errors!=0,done && errors==0 && !overrun,done,busy,1'b1};
 endmodule
