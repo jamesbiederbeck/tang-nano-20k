@@ -5,6 +5,7 @@
 module fm_note_tb;
     parameter TICKP = 100;
     parameter NBLK  = 40;
+    parameter [2:0] PIPE = 0;
     parameter signed [31:0] LC = 32'sd10 <<< 24;
     reg clk = 0;
     always #5 clk = ~clk;
@@ -13,7 +14,7 @@ module fm_note_tb;
     reg [1:0] depth = 1;
     wire a_valid, missed;
     wire signed [15:0] a_s;
-    fm_note #(.LEVEL_C(LC)) dut (.clk(clk), .tick(tick), .gate(gate), .depth(depth), .a_valid(a_valid), .a_s(a_s), .missed(missed));
+    fm_note #(.LEVEL_C(LC), .PIPE(PIPE)) dut (.clk(clk), .tick(tick), .gate(gate), .depth(depth), .a_valid(a_valid), .a_s(a_s), .missed(missed));
 
     integer f, ti = 0, nsamp = 0, i, off = 0, doff = 0;
     reg nv = 0;
