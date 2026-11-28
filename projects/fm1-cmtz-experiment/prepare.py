@@ -36,18 +36,29 @@ def main():
     args=ap.parse_args()
     sys.path.insert(0,str(args.cmtz.resolve()))
     from cmtz.compiler import compile_program
-    from cmtz.backends.verilog_backend import emit_verilog
-    result=compile_program((HERE/"phase_bytes.cmtz").read_text(),backend="python")
+    source=(args.cmtz.resolve()/"examples"/"fm_operator.cmtz").read_text()
+    packed=[((m.SINTAB[2*i]&0x3ffff)<<26)|(m.SINTAB[2*i+1]&0x3ffffff)
+            for i in range(1024)]
+    opts={"roms":{"sine_delta":packed}}
+    result=compile_program(source,backend="verilog",
+                           backend_options={**opts,"module_name":"cmtz_fm_operator"})
     assert result.ok,result.errors
-    b=emit_verilog(result.ir_program,module_name="cmtz_phase_bytes",inputs="all")
-    assert b.latency==1,b.latency
-    assert {p.name:p.width for p in b.ports} == {
-        **{"in_embed_"+str(i):10 for i in range(6)},
-        "out_lo":10,"out_mid":10,"out_hi":10}
+    assert result.ir_program.latency==5,result.ir_program.latency
+    # Compare the generated graph's Python semantics to actual MSFA, not a
+    # second implementation of the compiler's fixed-point operations.
+    import random
+    rng=random.Random(123)
+    vectors=[(0,0,0),(0xffffff,1,-(1<<27)),(0x3fff,0,(1<<27)-1)]
+    vectors += [(rng.randrange(1<<24),rng.randrange(1<<24),
+                 rng.randrange(-(1<<27),1<<27)) for _ in range(4096)]
+    for phase,mod,gain in vectors:
+        got=result.ir_program.evaluate(dict(phase=phase,modulation=mod,gain=gain))
+        want=m.w32((m.sin_lookup((phase+mod)&0xffffff)*gain)>>24)
+        assert got["sample_out"]==want,(phase,mod,gain,got,want)
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
-    (out/"cmtz_phase_bytes.v").write_text(b.verilog_source)
-    (out/"cmtz_phase_bytes_tb.v").write_text(b.testbench_source)
+    (out/"cmtz_fm_operator.v").write_text(result.backend_output["verilog_source"])
+    (out/"fm_operator.cmtz").write_text(source)
     for name in ("msfa_sin.v","msfa_roms.v","bist_uart.v"):
         shutil.copyfile(MSFA/name,out/name)
     shutil.copyfile(HERE/"engine.v",out/"engine.v")
