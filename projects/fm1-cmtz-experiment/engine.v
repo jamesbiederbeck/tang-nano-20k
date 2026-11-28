@@ -1,61 +1,57 @@
-// Experimental streaming MSFA operator. CMTZ is used for three independent
-// byte sums in F_521; carry reconstruction yields exact modulo-2^24 phase.
-// Native variant has identical register boundaries and operator scheduling.
+// Complete operator compiled from one CMTZ DSP program. Native control
+// retains the original MSFA sine pipeline. Tag delays match each variant.
 module fm_stream_op #(parameter VW=5, USE_CMTZ=1) (
     input clk, input in_valid,
     input [23:0] phase, mod_phase,
     input signed [27:0] gain,
     input [VW-1:0] tag,
-    output reg out_valid=0,
+    output wire out_valid,
     output signed [31:0] sample,
-    output reg [VW-1:0] out_tag
+    output wire [VW-1:0] out_tag
 );
-    wire phase_valid;
-    wire [23:0] sum_phase;
-    generate if (USE_CMTZ) begin: algebra
-        wire [9:0] s0,s1,s2;
-        cmtz_phase_bytes u (.clk(clk), .in_valid(in_valid), .out_valid(phase_valid),
-            .in_embed_0({2'b0,phase[7:0]}), .in_embed_1({2'b0,mod_phase[7:0]}),
-            .in_embed_2({2'b0,phase[15:8]}), .in_embed_3({2'b0,mod_phase[15:8]}),
-            .in_embed_4({2'b0,phase[23:16]}), .in_embed_5({2'b0,mod_phase[23:16]}),
-            .out_lo(s0), .out_mid(s1), .out_hi(s2));
-        wire [9:0] m = s1 + {9'b0,s0[8]};
-        wire [9:0] h = s2 + {9'b0,m[8]};
-        assign sum_phase = {h[7:0],m[7:0],s0[7:0]};
-    end else begin: native
-        reg [23:0] s;
-        reg valid=0;
+    generate if (USE_CMTZ) begin: generated
+        cmtz_fm_operator u (.clk(clk),.in_valid(in_valid),
+            .in_phase(phase),.in_modulation(mod_phase),.in_gain(gain),
+            .out_sample_out(sample),.out_valid(out_valid));
+        reg [VW-1:0] tags[0:4];
+        integer j;
         always @(posedge clk) begin
-            s <= phase + mod_phase;
-            valid <= in_valid;
+            tags[0] <= tag;
+            for(j=1;j<5;j=j+1) tags[j] <= tags[j-1];
         end
-        assign sum_phase=s;
-        assign phase_valid=valid;
+        assign out_tag=tags[4];
+    end else begin: native
+        reg [23:0] sum_phase;
+        reg phase_valid=0;
+        always @(posedge clk) begin
+            sum_phase <= phase + mod_phase;
+            phase_valid <= in_valid;
+        end
+        reg signed [27:0] g0, gp[0:3];
+        reg [VW-1:0] t0, tp[0:3];
+        integer j;
+        always @(posedge clk) begin
+            g0 <= gain; t0 <= tag;
+            gp[0] <= g0; tp[0] <= t0;
+            for(j=1;j<4;j=j+1) begin
+                gp[j] <= gp[j-1]; tp[j] <= tp[j-1];
+            end
+        end
+        wire sv;
+        wire signed [31:0] sy;
+        msfa_sin #(.PIPE(1)) sin_u (.clk(clk),.in_valid(phase_valid),
+            .phase({8'b0,sum_phase}),.out_valid(sv),.y(sy));
+        reg signed [53:0] product;
+        reg valid=0;
+        reg [VW-1:0] tag_out;
+        always @(posedge clk) begin
+            product <= $signed(sy[25:0]) * $signed(gp[3]);
+            tag_out <= tp[3]; valid <= sv;
+        end
+        assign sample=product >>> 24;
+        assign out_tag=tag_out;
+        assign out_valid=valid;
     end endgenerate
-
-    reg signed [27:0] g0, gp[0:3];
-    reg [VW-1:0] t0, tp[0:3];
-    integer j;
-    // Align metadata with the generated 1-stage phase graph and the existing
-    // four-stage MSFA sine pipeline (PIPE=1).
-    always @(posedge clk) begin
-        g0 <= gain; t0 <= tag;
-        gp[0] <= g0; tp[0] <= t0;
-        for(j=1;j<4;j=j+1) begin
-            gp[j] <= gp[j-1]; tp[j] <= tp[j-1];
-        end
-    end
-    wire sv;
-    wire signed [31:0] sy;
-    msfa_sin #(.PIPE(1)) sin_u (.clk(clk),.in_valid(phase_valid),
-        .phase({8'b0,sum_phase}),.out_valid(sv),.y(sy));
-    reg signed [53:0] product;
-    always @(posedge clk) begin
-        product <= $signed(sy[25:0]) * $signed(gp[3]);
-        out_tag <= tp[3];
-        out_valid <= sv;
-    end
-    assign sample = product >>> 24;
 endmodule
 
 // One six-operator serial cascade per voice, constant gain, no feedback or
