@@ -1,0 +1,15 @@
+-- Exact byte-limb sums, one stage, six runtime inputs.
+-- 255+255 <= 510 < 521, hence no field wrap for valid phase limbs.
+field(521,523);
+embed(0,0);
+embed(1,0);
+embed(2,0);
+embed(3,0);
+embed(4,0);
+embed(5,0);
+add(embed_0,embed_1) as s0;
+add(embed_2,embed_3) as s1;
+add(embed_4,embed_5) as s2;
+measure(s0,mod_p) as lo;
+measure(s1,mod_p) as mid;
+measure(s2,mod_p) as hi;
