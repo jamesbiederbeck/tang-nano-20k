@@ -7,10 +7,10 @@ V16, 12 on V15 and at launch; figures supplied by the project owner, not checked
 
 **Result in one paragraph.** The voice is bit-exact against the Python model in every simulation, but on the chip at
 74.25 MHz it produced 6 wrong samples out of 8,192 (deterministic, same six on every reload). At 27 MHz it produced
-none. Adding register stages after the multipliers (`PIPE=7` and `PIPE=3` in `msfa_voice`) made the chip match the model
-at 74.25 MHz. The cause is therefore most likely a path that is too slow on the real silicon although nextpnr
-reports 86 to 127 MHz; that is an inference from the fix, not something I measured directly.
-`PIPE=1` (the cheapest setting) had not been read off the board when this was written.
+none. Adding register stages after the multipliers made the chip match the model at 74.25 MHz, but it takes both the
+voice's multiplier stage and the sine-interpolation stage (`PIPE=3`, the smallest setting that works; `PIPE=7` also
+works); either one alone (`PIPE=1`, `PIPE=2`) still fails. The cause is therefore most likely paths that are too slow on
+the real silicon although nextpnr reports 74 to 127 MHz; that is an inference from the fix, not something I measured directly.
 
 ## What was built
 
@@ -79,16 +79,33 @@ Same self-test at 74.25 MHz, new `PIPE` stages (results identical in simulation:
 | 0 | none | 94 to 127 MHz (varies by build) | 6 wrong |
 | 7 | voice multiplier, sine, exp2 | 92.1 MHz | PASS |
 | 3 | voice multiplier, sine | 74.5 MHz | PASS |
-| 1 | voice multiplier only | 86.3 MHz | not yet read |
+| 1 | voice multiplier only | 86.3 MHz | **FAIL**, mismatch count 1 mod 4 |
+| 2 | sine only | 77.3 MHz | **FAIL**, mismatch count 1 mod 4 (same LED pattern as `PIPE=1`) |
 
 nextpnr's fmax differs by placement luck between builds and is not a predictor (`PIPE=3` passed on the chip at an
-estimated 74.5 MHz).
+estimated 74.5 MHz, `PIPE=2` failed at an estimated 77.3 MHz). `PIPE=3` is therefore the smallest fix found: 50 clocks per
+sample, about 33 voices from one engine (the cheaper `PIPE=1` and `PIPE=2` would have allowed 43). `PIPE=4` (exp2 only)
+was not tried. The `PIPE=1` result was read by eye, the `PIPE=2` result by the camera (next section); the camera
+reproduces the by-eye readings of `PIPE=0`, 1, 3 and 7.
 
 ### 5. The board's UART is unreliable
 
 The USB UART (`/dev/ttyUSB1`) delivered the self-test report for the first load after a USB replug and was silent
 afterwards, on all designs and at every baud rate tried (9,600 to 921,600), although loading still worked. A software USB reset did not
 help; replugging did. Use the LEDs when the UART is silent. Not understood.
+
+## Reading the LEDs with a webcam (`../led-cal/`)
+
+A webcam on `/dev/video0` looks at the board, so LED readouts no longer need a person (the USB UART is unreliable).
+`../led-cal/ledcam.py read` grabs five 4K frames and prints the six LED states and the decoded self-test result.
+The LEDs saturate the camera and bleed into their neighbours: an unlit LED next to a lit one read 163 in luma against 193
+when lit, so overall brightness cannot be thresholded. The red channel is saturated for every LED (margins of 0 to 20 counts).
+The **blue** channel works: across nine calibration patterns (`all on`, `all off`, `101010`, `010101`, and the five states
+the self-test can show) the dimmest "on" patch and the brightest "off" patch differ by 48 to 80 counts for every LED, and a
+per-LED threshold midway between them classified every pattern. As a cross-check the frame is also matched against all nine
+whole-LED-row patterns, and the two methods must agree. `ledcam.py validate` reloads the patterns in random order and
+takes one fresh frame of each: 9 of 9 recognised by both methods (smallest margin 23 counts from a threshold).
+`ledcam.py calibrate` rebuilds `library.json`. Valid only for the present camera mounting and lighting.
 
 ## Cost in clocks and voices
 
@@ -107,8 +124,10 @@ allocator, effects, the other FM-1 sound engines. The FM-1 needs 20 (V16), so 74
 
 ## Open items
 
-- Read `PIPE=1` on the chip (load `_build/bistp1/hardware.fs`, read the LEDs). If it passes it is the cheapest fix.
-- Move the note design back to 74.25 MHz with the chosen `PIPE`; that removes `note_cdc.v`.
+- Move the note design back to 74.25 MHz with `PIPE=3`; that removes `note_cdc.v`. Run the self-test on that exact build
+  and listen to it (the listening test has not been repeated since the fix).
+- Why both stages are needed is unknown; the mismatch count changes with a single stage (1 mod 4 against 2 mod 4 before)
+  but is not zero. The exact counts are unknown because the UART was silent (only the count modulo 4 is visible on the LEDs).
 - Root cause is not confirmed (path delay is inferred from the fix). `bist27-nodsp` is built and would test whether the hardware multipliers are involved.
 - Multi-voice engine (per-voice state in block RAM, allocator, mix buffer), envelopes, HDMI at 44.1 kHz (the HDMI path is 48 kHz, N=6144), and a listening test of the final sound are not done.
 - The FM-1's own arithmetic may differ from upstream msfa; nothing here is compared with the FM-1.
@@ -120,5 +139,6 @@ allocator, effects, the other FM-1 sound engines. The FM-1 needs 20 (V16), so 74
 ../fm1-fm-core-verif/hdmi/run_note27_check.sh      # 27 MHz note -> crossing -> HDMI core -> decoder (about 75 s)
 apio build -e bistp7 && openFPGALoader -c ft2232 _build/bistp7/hardware.fs   # self-test on the chip, read the LEDs
 python3 read_bist.py                               # the same result over the UART, when it works
+../led-cal/ledcam.py read                          # the same result read by the webcam
 apio build -e note                                 # the note design (S1 note, S2 depth)
 ```
