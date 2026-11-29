@@ -1,0 +1,7 @@
+mode,V,compiler_tb,integrated_tb
+cmtz,16,PASS,PASS samples=  512 max_cycles=  138
+native,16,PASS,PASS samples=  512 max_cycles=  138
+cmtz,32,PASS,PASS samples= 1024 max_cycles=  234
+native,32,PASS,PASS samples= 1024 max_cycles=  234
+cmtz,64,PASS,PASS samples= 2048 max_cycles=  426
+native,64,PASS,PASS samples= 2048 max_cycles=  426
