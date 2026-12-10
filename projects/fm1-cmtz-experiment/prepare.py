@@ -32,7 +32,10 @@ def main():
     ap.add_argument("--voices",type=int,choices=(16,32,64),default=32)
     ap.add_argument("--frames",type=int,choices=(16,32,64,128),default=32)
     ap.add_argument("--native",action="store_true")
+    ap.add_argument("--native5",action="store_true",help="handwritten control with the same 5-stage structure as the generated operator")
     ap.add_argument("--deadline",type=int,default=562,help="frame deadline in clocks incl. the restart cycle (562 = 27 MHz / 48 kHz); lower it to bracket the real frame time on the chip")
+    ap.add_argument("--pll",help="IDIV:FBDIV:ODIV: clock the BIST from an rPLL (CLKOUT = 27*(FBDIV+1)/(IDIV+1) MHz, VCO = CLKOUT*ODIV in 500..1250) instead of the 27 MHz crystal; writes pll_top.v and makes it the apio top")
+    ap.add_argument("--no-uart",action="store_true",help="with --pll: build the BIST without the UART report")
     args=ap.parse_args()
     sys.path.insert(0,str(args.cmtz.resolve()))
     from cmtz.compiler import compile_program
@@ -70,7 +73,7 @@ def main():
     lines += ["default: data <= 0;","endcase","endmodule"]
     (out/"expected.v").write_text("\n".join(lines)+"\n")
     (out/"top.v").write_text(f"""module fm_stream_top(input clk, output [5:0] leds, output tx);
-fm_stream_bist #(.V({v}),.FRAMES({f}),.USE_CMTZ({int(not args.native)}),.DEADLINE({args.deadline})) dut
+fm_stream_bist #(.V({v}),.FRAMES({f}),.USE_CMTZ({(2 if args.native5 else int(not args.native))}),.DEADLINE({args.deadline})) dut
 (.clk(clk),.leds(leds),.tx(tx));
 endmodule
 """)
@@ -105,7 +108,7 @@ wire busy, frame_done, valid;
 wire [15:0] frame_cycles;
 wire [{vw-1}:0] tag;
 wire signed [31:0] sample;
-fm_stream_engine #(.V({v}),.USE_CMTZ({int(not args.native)})) engine
+fm_stream_engine #(.V({v}),.USE_CMTZ({(2 if args.native5 else int(not args.native))})) engine
 (.clk(clk),.start(cnt==10'd0),.busy(busy),.frame_done(frame_done),.frame_cycles(frame_cycles),
  .sample_valid(valid),.sample_tag(tag),.sample(sample));
 reg [31:0] h=0;
@@ -117,7 +120,24 @@ endmodule
     for i in range(6):
         apins += [f'IO_LOC "leds[{i}]" {15+i};',f'IO_PORT "leds[{i}]" IO_TYPE=LVCMOS33;']
     (out/"area_pins.cst").write_text("\n".join(apins)+"\n")
-    (out/"apio.ini").write_text("[env:default]\nboard = sipeed-tang-nano-20k\ntop-module = fm_stream_top\nconstraint-file = pins.cst\nyosys-extra-options = -noalu\n")
+    topmod="fm_stream_top"
+    if args.pll:
+        idiv,fbdiv,odiv=[int(x) for x in args.pll.split(":")]
+        topmod="fm_pll_top"
+        (out/"pll_top.v").write_text(f"""`ifdef SYNTHESIZE
+module fm_pll_top(input clk, output [5:0] leds, output tx);
+// 27 MHz -> rPLL (CLKOUT = {27*(fbdiv+1)/(idiv+1)} MHz, VCO {27*(fbdiv+1)/(idiv+1)*odiv} MHz) -> fm_stream_bist
+wire fclk, lock;
+rPLL #(.FCLKIN("27"), .IDIV_SEL({idiv}), .FBDIV_SEL({fbdiv}), .ODIV_SEL({odiv}), .DEVICE("GW2A-18C")) pll (
+  .CLKIN(clk), .CLKFB(1'b0), .RESET(1'b0), .RESET_P(1'b0), .FBDSEL(6'b0), .IDSEL(6'b0), .ODSEL(6'b0),
+  .PSDA(4'b0), .DUTYDA(4'b0), .FDLY(4'b0), .CLKOUT(fclk), .LOCK(lock), .CLKOUTP(), .CLKOUTD(), .CLKOUTD3());
+wire [5:0] l;
+fm_stream_bist #(.V({v}),.FRAMES({f}),.USE_CMTZ({(2 if args.native5 else int(not args.native))}),.DEADLINE({args.deadline}),.UART({0 if args.no_uart else 1})) dut (.clk(fclk),.leds(l),.tx(tx));
+assign leds = {{l[5:1], ~lock}};   // LED0 (marker) lit only while the PLL is locked
+endmodule
+`endif
+""")
+    (out/"apio.ini").write_text(f"[env:default]\nboard = sipeed-tang-nano-20k\ntop-module = {topmod}\nconstraint-file = pins.cst\nyosys-extra-options = -noalu\n")
     pins=['IO_LOC "clk" 4;', 'IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;', 'IO_LOC "tx" 69;', 'IO_PORT "tx" IO_TYPE=LVCMOS33 PULL_MODE=UP;']
     for i in range(6):
         pins += [f'IO_LOC "leds[{i}]" {15+i};',f'IO_PORT "leds[{i}]" IO_TYPE=LVCMOS33;']

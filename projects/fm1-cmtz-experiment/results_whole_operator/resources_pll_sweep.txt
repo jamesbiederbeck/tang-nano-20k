@@ -1,0 +1,32 @@
+# label,LUT4,DFF,BSRAM,fmax(nextpnr, achieved/constraint)
+# full BIST incl. UART (these were loaded)
+cmtz,54,1141,521,5,fclk:124.6/54.0
+native5,54,1134,521,5,fclk:125.0/54.0
+cmtz,67.5,1141,521,5,fclk:124.6/67.5
+native5,67.5,1134,521,5,fclk:125.0/67.5
+cmtz,81,1141,521,5,fclk:124.6/81.0
+native5,81,1134,521,5,fclk:125.0/81.0
+cmtz,94.5,1141,521,5,fclk:124.6/94.5
+native5,94.5,1134,521,5,fclk:125.0/94.5
+cmtz,108,1141,521,5,fclk:124.6/108.0
+native5,108,1134,521,5,fclk:125.0/108.0
+cmtz,121.5,1141,521,5,fclk:124.6/121.5
+native5,121.5,1134,521,5,fclk:125.0/121.5
+cmtz 135 BUILD FAILED
+native5 135 BUILD FAILED
+cmtz 162 BUILD FAILED
+native5 162 BUILD FAILED
+# 40.5 and 74.25 and 111.375..118.125 (same design)
+# no-UART builds (built with --timing-allow-fail, NOT loaded: camera lost the board)
+cmtz,121.5,782,425,5,fclk:156.1/121.5
+native5,121.5,810,425,5,fclk:157.7/121.5
+cmtz,135,782,425,5,fclk:156.1/135.0
+native5,135,810,425,5,fclk:157.7/135.0
+cmtz,148.5,782,425,5,fclk:156.1/148.5
+native5,148.5,810,425,5,fclk:157.7/148.5
+cmtz,162,782,425,5,fclk:156.1/162.0
+native5,162,810,425,5,fclk:157.7/162.0
+cmtz,175.5,782,425,5,fclk:156.1/175.5
+native5,175.5,810,425,5,fclk:157.7/175.5
+cmtz,189,782,425,5,fclk:156.1/189.0
+native5,189,810,425,5,fclk:157.7/189.0

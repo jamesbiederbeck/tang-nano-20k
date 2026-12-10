@@ -1,0 +1,7 @@
+label                      run load  read1    read2    agree    verdict / UART
+cmtz-64x128                1   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+cmtz-64x128                2   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+cmtz-64x128                3   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native-64x128              1   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native-64x128              2   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native-64x128              3   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''

@@ -1,0 +1,7 @@
+label,LUT4,DFF,BSRAM,MULT18X18,MULT36X36,fmax_MHz,constraint_MHz,timing
+native5 V=16 full-bist,1145,521,5,1,1,123.8,27.0,met
+native5 V=16 engine-only,633,352,4,1,1,188.5,27.0,met
+native5 V=32 full-bist,1173,534,6,1,1,141.6,27.0,met
+native5 V=32 engine-only,672,364,4,1,1,181.2,27.0,met
+native5 V=64 full-bist,1309,547,8,1,1,127.6,27.0,met
+native5 V=64 engine-only,807,376,4,1,1,188.8,27.0,met
