@@ -4,7 +4,8 @@
 // The sample rate is 42,187.5 Hz (27 MHz / 640), not 44.1 kHz, so the phase
 // step is scaled to keep the tone at 440 Hz; a PLL comes later.
 // Volume is low on purpose: peak +-4096 of 32768 (-18 dBFS).
-module fm1_tone_top (
+module fm1_tone_top #(parameter DROP = 14) (  // DROP octaves below level 10 -> peak 4096<<(14-DROP)
+
     input  wire       clk,       // 27 MHz
     output wire       bclk,
     output wire       lrck,
@@ -15,7 +16,7 @@ module fm1_tone_top (
     // keep in sync with FREQ, PH0, LEVEL in model/gen_rtl.py
     localparam [31:0] FREQ  = 32'd174980;            // 440 Hz in 2^24-per-cycle phase units
     localparam [31:0] PH0   = 32'h00200000;
-    localparam signed [31:0] LEVEL_X = (32'sd10 - 32'sd14) <<< 24;   // level 10 - 14 octaves
+    localparam signed [31:0] LEVEL_X = (32'sd10 - DROP) <<< 24;   // level 10 - 14 octaves
 
     assign pa_en = 1'b1;
 
@@ -61,4 +62,9 @@ module fm1_tone_top (
     reg [24:0] beat = 0;
     always @(posedge clk) beat <= beat + 25'd1;
     assign leds = ~{5'b0, beat[24]};
+endmodule
+
+// Louder copy: 2 octaves up, peak +-16384 (-6 dBFS).
+module fm1_toneloud_top (input wire clk, output wire bclk, output wire lrck, output wire din, output wire pa_en, output wire [5:0] leds);
+    fm1_tone_top #(.DROP(12)) t (.clk(clk), .bclk(bclk), .lrck(lrck), .din(din), .pa_en(pa_en), .leds(leds));
 endmodule
