@@ -1,0 +1,7 @@
+[CMTZ=1 VW=4] PASS: op_tb USE_CMTZ=1 VW=4: 72105 operations in 165433 clocks, phase sum, ROM entry, interpolation, sine and sample all match msfa_model, latencies 1/4/5 
+[CMTZ=0 VW=4] PASS: op_tb USE_CMTZ=0 VW=4: 72105 operations in 165433 clocks, phase sum,  sine and sample all match msfa_model, latencies 1/5/6 
+[CMTZ=1 VW=5] PASS: op_tb USE_CMTZ=1 VW=5: 72105 operations in 165433 clocks, phase sum, ROM entry, interpolation, sine and sample all match msfa_model, latencies 1/4/5 
+[CMTZ=0 VW=5] PASS: op_tb USE_CMTZ=0 VW=5: 72105 operations in 165433 clocks, phase sum,  sine and sample all match msfa_model, latencies 1/5/6 
+[CMTZ=1 VW=6] PASS: op_tb USE_CMTZ=1 VW=6: 72105 operations in 165433 clocks, phase sum, ROM entry, interpolation, sine and sample all match msfa_model, latencies 1/4/5 
+[CMTZ=0 VW=6] PASS: op_tb USE_CMTZ=0 VW=6: 72105 operations in 165433 clocks, phase sum,  sine and sample all match msfa_model, latencies 1/5/6 
+ALL OPERATOR TESTS PASS
