@@ -103,7 +103,7 @@ the chip against the model and shows PASS/FAIL on the LEDs. On the chip the voic
 74.25 MHz (none at 27 MHz) until register stages were added after the multipliers (`PIPE` parameter of `msfa_voice`).
 The experiments, tables, open items and how to reproduce them are in [EXPERIMENTS.md](EXPERIMENTS.md). All benchmark numbers, with the CMTZ comparison and the limits of the evidence, are collected in [`docs/fm-synth-benchmarks.md`](../../docs/fm-synth-benchmarks.md).
 
-## MIDI synth (`fm1_midi_top`, simulated; not yet on the board)
+## MIDI synth (`fm1_midi_top`, works on the board)
 
 Four parallel `fm_note` voices (PIPE 0, 27 MHz: the setting verified on the chip at that clock) played from MIDI bytes
 on the BL616 UART RX pin (70), out through I2S to the MAX98357A at 42,187.5 Hz.  Build: `apio build -e midi`.
@@ -118,7 +118,11 @@ on the BL616 UART RX pin (70), out through I2S to the MAX98357A at 42,187.5 Hz. 
 - Check: `./run_midi_check.sh` (about a minute): `midi_tb.v` scripts running status, real-time bytes inside a message, SysEx, a
   program change, a channel-2 note, voice stealing, sustain and all-notes-off against the allocator's gates and notes, and
   `model/check_midi.py` FFTs the audio for the right pitches (C4, then C4+E4, then E4 alone, then silence).  This is
-  simulation only; the I2S wiring and the BL616 UART receive path are untested on the chip.
+  simulation only.
+- On the chip (2026-12-09, SRAM only, 27 MHz, external MAX98357A on pins 54/55/56): `midi_bridge.py --test` was heard as the
+  arpeggio and then the held chord.  LED2 (any voice gated) followed note on/off sent over the BL616 serial port in 3 of 3
+  camera rounds plus the user's own look; LED3 (missed tick) and LED4 (UART framing error) stayed off.  Not yet tried: the
+  CH345 keyboard through `midi_bridge.py`, stealing / sustain / chords by ear, and 31250 baud.
 - Size (nextpnr, 4 voices): 11,639 LUT4 (56%), 5,544 DFF, 28 block RAM, 4 MULT36X36 + 8 MULT18X18; estimated 84 MHz against
   a 27 MHz constraint, which is not evidence.  Each voice costs about 2,900 LUT4, so this is the parallel version; a
   time-shared engine with per-voice state in block RAM is the way to more voices.
