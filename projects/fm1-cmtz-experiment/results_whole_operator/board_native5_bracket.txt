@@ -1,0 +1,13 @@
+label                      run load  read1    read2    agree    verdict / UART
+native5-16-ok              1   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native5-16-ok              2   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native5-16-miss            1   ok    101001   101001   yes      CMTZ BIST deadline missed | UART: no result line; tail=b''
+native5-16-miss            2   ok    101001   101001   yes      CMTZ BIST deadline missed | UART: no result line; tail=b''
+native5-32-ok              1   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native5-32-ok              2   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native5-32-miss            1   ok    101001   101001   yes      CMTZ BIST deadline missed | UART: no result line; tail=b''
+native5-32-miss            2   ok    101001   101001   yes      CMTZ BIST deadline missed | UART: no result line; tail=b''
+native5-64-ok              1   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native5-64-ok              2   ok    101100   101100   yes      CMTZ BIST PASS | UART: no result line; tail=b''
+native5-64-miss            1   ok    101001   101001   yes      CMTZ BIST deadline missed | UART: no result line; tail=b''
+native5-64-miss            2   ok    101001   101001   yes      CMTZ BIST deadline missed | UART: no result line; tail=b''

@@ -1,0 +1,37 @@
+mutant                                           applies to operator tests         integrated testbench (V=16)
+(unmutated)                                      cmtz       pass                   pass
+                                                 native     pass                   pass
+carry: low->mid carry dropped                    cmtz       FAIL (caught)          FAIL (caught)
+carry: mid->high carry dropped                   cmtz       FAIL (caught)          FAIL (caught)
+carry: wrong bit (s0[7]) used                    cmtz       FAIL (caught)          FAIL (caught)
+carry: high takes low's carry                    cmtz       FAIL (caught)          FAIL (caught)
+limb wiring: high mod byte wrong                 cmtz       FAIL (caught)          FAIL (caught)
+native adder: xor instead of add                 native     FAIL (caught)          FAIL (caught)
+native adder: carry-in of 1                      native     FAIL (caught)          FAIL (caught)
+gain delay one stage early                       cmtz       FAIL (caught)          FAIL (caught)
+                                                 native     FAIL (caught)          FAIL (caught)
+gain delay one stage late                        cmtz       FAIL (caught)          FAIL (caught)
+                                                 native     FAIL (caught)          FAIL (caught)
+gain delay chain cut short                       cmtz       FAIL (caught)          FAIL (caught)
+                                                 native     FAIL (caught)          FAIL (caught)
+tag one stage early                              cmtz       FAIL (caught)          FAIL (caught)
+                                                 native     FAIL (caught)          FAIL (caught)
+tag one stage late                               cmtz       FAIL (caught)          FAIL (caught)
+                                                 native     FAIL (caught)          FAIL (caught)
+tag dropped at the lane output                   cmtz       FAIL (caught)          FAIL (caught)
+                                                 native     FAIL (caught)          FAIL (caught)
+engine: context tag issued wrong                 cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+engine: modulation filed under wrong context     cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+engine: modulation not carried (op>0 gets 0)     cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+BIST: tag check removed (redundant?)             cmtz       pass                   pass
+                                                 native     pass                   pass
+BIST: tag check expects the wrong tag            cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+WITNESS: old X-blind compare + misfiled modulation cmtz       pass                   pass
+                                                 native     pass                   pass
+
+baseline passes: True
+mutants that NO test caught: BIST: tag check removed (redundant?) [cmtz], BIST: tag check removed (redundant?) [native], WITNESS: old X-blind compare + misfiled modulation [cmtz], WITNESS: old X-blind compare + misfiled modulation [native]

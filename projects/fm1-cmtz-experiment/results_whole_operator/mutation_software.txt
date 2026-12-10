@@ -1,0 +1,54 @@
+mutant                                           applies to operator tests         integrated testbench (V=16)
+(unmutated)                                      cmtz       pass                   pass
+                                                 native     pass                   pass
+gen: ROM address slice shifted [22:13]           cmtz       FAIL (caught)          FAIL (caught)
+gen: fraction slice shifted [14:1]               cmtz       FAIL (caught)          FAIL (caught)
+gen: angle adder is xor                          cmtz       FAIL (caught)          FAIL (caught)
+gen: angle adder carry-in 1                      cmtz       FAIL (caught)          FAIL (caught)
+gen: ROM entry 0 bit0 flipped                    cmtz       FAIL (caught)          pass
+gen: ROM entry 513 bit0 flipped                  cmtz       FAIL (caught)          pass
+gen: ROM entry 1023 bit0 flipped                 cmtz       FAIL (caught)          pass
+gen: delta sign lost (zero-extended)             cmtz       FAIL (caught)          FAIL (caught)
+gen: delta slice off by one bit                  cmtz       FAIL (caught)          FAIL (caught)
+gen: base slice off by one bit                   cmtz       FAIL (caught)          FAIL (caught)
+gen: fraction not delayed (misaligned)           cmtz       FAIL (caught)          FAIL (caught)
+gen: fraction treated as signed                  cmtz       FAIL (caught)          FAIL (caught)
+gen: interpolation shift 13                      cmtz       FAIL (caught)          FAIL (caught)
+gen: interpolation shift 15                      cmtz       FAIL (caught)          FAIL (caught)
+gen: base not delayed (misaligned)               cmtz       FAIL (caught)          FAIL (caught)
+gen: sine = base - interp                        cmtz       FAIL (caught)          FAIL (caught)
+gen: gain one stage early                        cmtz       FAIL (caught)          FAIL (caught)
+gen: gain delay chain cut (stage 2 from input)   cmtz       FAIL (caught)          FAIL (caught)
+gen: gain treated unsigned (negative gain only)  cmtz       FAIL (caught)          pass
+gen: output shift 23                             cmtz       FAIL (caught)          FAIL (caught)
+gen: valid one stage early                       cmtz       FAIL (caught)          FAIL (caught)
+native adder: xor instead of add                 native     FAIL (caught)          FAIL (caught)
+native adder: carry-in of 1                      native     FAIL (caught)          FAIL (caught)
+native: gain delay one stage early               native     FAIL (caught)          FAIL (caught)
+native: gain delay one stage late                native     FAIL (caught)          FAIL (caught)
+native: gain delay chain cut short               native     FAIL (caught)          FAIL (caught)
+native: tag one stage early                      native     FAIL (caught)          FAIL (caught)
+native: tag one stage late                       native     FAIL (caught)          FAIL (caught)
+native: tag dropped at lane output               native     FAIL (caught)          FAIL (caught)
+cmtz tag: one stage early                        cmtz       FAIL (caught)          FAIL (caught)
+cmtz tag: one stage late                         cmtz       FAIL (caught)          FAIL (caught)
+cmtz tag: dropped at lane output                 cmtz       FAIL (caught)          FAIL (caught)
+engine: context tag issued wrong                 cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+engine: modulation filed under wrong context     cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+engine: modulation not carried (op>0 gets 0)     cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+engine: gain constant (wrong gain per voice)     cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+engine: phase step wrong                         cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+BIST: tag check removed (redundant?)             cmtz       pass                   pass
+                                                 native     pass                   pass
+BIST: tag check expects the wrong tag            cmtz       pass                   FAIL (caught)
+                                                 native     pass                   FAIL (caught)
+WITNESS: old X-blind compare + misfiled modulation cmtz       pass                   pass
+                                                 native     pass                   pass
+
+baseline passes: True
+mutants that NO test caught: BIST: tag check removed (redundant?) [cmtz], BIST: tag check removed (redundant?) [native], WITNESS: old X-blind compare + misfiled modulation [cmtz], WITNESS: old X-blind compare + misfiled modulation [native]

@@ -1,0 +1,7 @@
+tang-nano-20k branch experiment/cmtz-fm-pipeline @ 2196d362c7305c5641bba73c618d1256cef73382
+catalytic_computing experiment/dsp-operator-ir @ e77e2adc505b8578a5bb0df6b1ec0d62dad09673 (base 7a13fac)
+old baseline: tang 4a98267, cmtz 00846ec
+Yosys 0.63+173 (git sha1 66306a8ca, clang++ 18.1.8 -fPIC -O3)
+"nextpnr-himbaechel" -- Next Generation Place and Route (Version nextpnr-0.10-12-g5281b8d8)
+openFPGALoader v1.1.1
+Icarus Verilog version 14.0 (devel) (s20251012-140-g8d7f5d41c)
