@@ -60,7 +60,7 @@ The high-level steps are in `developing.md`, under "Starting a new project".
 | Path | What |
 |---|---|
 | `projects/<name>/` | One APIO project each: `apio.ini`, Verilog, `pins.cst` |
-| `docs/` | Notes on the Hackaday series and where it informed this repo. `docs/diagrams/` holds the SVG diagrams the READMEs show. |
+| `docs/` | Notes on the Hackaday series and where it informed this repo. [`docs/fm-synth-benchmarks.md`](docs/fm-synth-benchmarks.md) collects the FM synth and CMTZ benchmark numbers. `docs/diagrams/` holds the SVG diagrams the READMEs show. |
 | `scripts/` | `draw_diagrams.py` draws the hand-made overview SVGs. `generate-diagrams.sh` makes a Yosys schematic of one small module. `floorplan.py` writes where nextpnr placed a built project on the GW2A-18C, as JSON for the cook_mertz visualizer's Chip dialog (run it with the toolchain's `tabbypy3`, see its docstring). |
 | `reference/` | Dumps and notes from the board itself |
 | `udev/` | udev rule that gives the `plugdev` group access to the on-board debugger |
