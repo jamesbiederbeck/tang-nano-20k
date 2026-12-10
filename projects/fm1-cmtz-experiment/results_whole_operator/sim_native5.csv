@@ -1,0 +1,4 @@
+mode,V,compiler_tb,integrated_tb
+native5,16,n/a,PASS samples=  512 max_cycles=  132
+native5,32,n/a,PASS samples= 1024 max_cycles=  228
+native5,64,n/a,PASS samples= 2048 max_cycles=  420

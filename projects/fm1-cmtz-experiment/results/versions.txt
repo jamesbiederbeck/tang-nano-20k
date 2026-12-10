@@ -1,0 +1,18 @@
+Revisions and tools for the 2026-11-27 runs
+  PR branch before these commits : 622fb9c (experiment/cmtz-fm-pipeline, base 2baa947)
+  catalytic_computing (cmtz)     : 00846ecb9db819bb4345aa2e5a9ac4627dd2223b, clean tree; all variants generated from this revision
+  compiler environment           : uv 0.6.4, Python 3.11.11, sympy 1.14.0 (catalytic_computing's own uv environment)
+  Icarus Verilog                 : 14.0 (devel) s20251012-140-g8d7f5d41c
+  yosys                          : 0.63+173 (git sha1 66306a8ca)
+  nextpnr-himbaechel             : nextpnr-0.10-12-g5281b8d8
+  apio                           : 1.6.0
+  openFPGALoader                 : v1.1.1 (-c ft2232, SRAM only: no -f / -m)
+  board                          : Sipeed Tang Nano 20K, GW2AR-LV18QN88C8/I7, 27 MHz crystal
+  fm1-fm-core sources used       : those in this branch's base (msfa_sin.v, msfa_roms.v, bist_uart.v, msfa_model.py), main 2baa947
+LED readout (see the README of projects/led-cal on main)
+  camera                         : Insta360 Link 2C on /dev/video0, 4K MJPEG, brightness 5
+  calibration                    : 13 patterns, smallest distance between patterns 63; validation 13 of 13 recognised from a single
+                                   fresh frame each, smallest margin 22 counts; every result below is two fresh reads that agree
+  BIST states, LED0 first        : 101100 PASS, 101010 mismatch, 101001 deadline missed, 101011 both, 110000 still running
+Placement: every bitstream was placed with an explicit 27 MHz constraint (nextpnr --freq 27); hw27.fs is byte-identical to the
+apio default _build/default/hardware.fs for all 18 builds that were loaded (checked with cmp).
