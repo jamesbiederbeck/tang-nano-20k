@@ -16,6 +16,7 @@
 //   - a tick that arrives while a block or sample is still in progress sets `missed` (sticky) and is dropped.
 module fm_note #(
     parameter        [2:0]  PIPE    = 3'b000,                 // see msfa_voice
+    parameter               RT      = 0,                      // 1: frequency comes from freq_in (latched with the gate at each block start)
     parameter        [31:0] FREQ_C  = 32'd153791,             // carrier 440 Hz: f / 48000 * 2^24
     parameter        [31:0] FREQ_M  = 32'd153791,             // modulator, ratio 1
     parameter signed [31:0] LEVEL_C = 32'sd10 <<< 24,
@@ -27,6 +28,7 @@ module fm_note #(
     input  wire               tick,      // one pulse per sample (48 kHz)
     input  wire               gate,      // note held
     input  wire [1:0]         depth,     // 0 sine, 1 soft, 2 medium, 3 bright
+    input  wire [31:0]        freq_in, // RT=1: phase step per sample, 2^24 per cycle (modulator ratio 1)
     output reg                a_valid = 0,
     output reg signed [15:0]  a_s = 0,
     output reg                missed = 0
@@ -47,7 +49,10 @@ module fm_note #(
     wire signed [31:0] lc = gate_l ? LEVEL_C : 32'sd0;
     wire signed [31:0] lm = gate_l ? lm_sel : 32'sd0;
     wire [191:0] level_in = {lc, lm, 128'd0};             // operator index 5 = bits [191:160], 4 = [159:128]
-    wire [191:0] freq     = {FREQ_C, FREQ_M, 128'd0};
+    reg  [31:0] freq_l = 0;
+    wire [31:0] fc = RT ? freq_l : FREQ_C;
+    wire [31:0] fm = RT ? freq_l : FREQ_M;
+    wire [191:0] freq     = {fc, fm, 128'd0};
 
     reg         blk_start = 0, smp_req = 0;
     wire        blk_ready, smp_valid;
@@ -68,7 +73,7 @@ module fm_note #(
             if (pre || ps != 2'd0 || sbusy) missed <= 1;
             else begin
                 blk <= blk + 6'd1;
-                if (blk == 6'd0) begin gate_l <= gate; depth_l <= depth; pre <= 1; end
+                if (blk == 6'd0) begin gate_l <= gate; depth_l <= depth; freq_l <= freq_in; pre <= 1; end
                 else begin smp_req <= 1; sbusy <= 1; end
             end
         end
