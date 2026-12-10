@@ -101,7 +101,7 @@ Findings along the way:
 `fm1_note_top` plays one held FM note over HDMI (S1 toggles it, S2 steps the FM depth); `bist_core` checks the voice on
 the chip against the model and shows PASS/FAIL on the LEDs. On the chip the voice computed 6 wrong samples of 8,192 at
 74.25 MHz (none at 27 MHz) until register stages were added after the multipliers (`PIPE` parameter of `msfa_voice`).
-The experiments, tables, open items and how to reproduce them are in [EXPERIMENTS.md](EXPERIMENTS.md).
+The experiments, tables, open items and how to reproduce them are in [EXPERIMENTS.md](EXPERIMENTS.md). All benchmark numbers, with the CMTZ comparison and the limits of the evidence, are collected in [`docs/fm-synth-benchmarks.md`](../../docs/fm-synth-benchmarks.md).
 
 ## What the model covers
 

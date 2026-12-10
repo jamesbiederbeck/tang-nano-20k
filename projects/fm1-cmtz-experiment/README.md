@@ -14,6 +14,8 @@ No claim of finite-field or catalytic-space improvement: this is a compiler
 extension for exact fixed-point DSP. Six active serial operators per voice,
 fixed gains, no feedback/envelopes/mix/audio transport.
 
+Results: [RESULTS_WHOLE_OPERATOR.md](RESULTS_WHOLE_OPERATOR.md) (whole operator) and [RESULTS.md](RESULTS.md) (phase-adder baseline). All benchmark numbers in one place, with sources and limitations: [`docs/fm-synth-benchmarks.md`](../../docs/fm-synth-benchmarks.md).
+
 ## Reproduce
 
 Use sibling checkouts and the compiler PR branch above (record its commit).
